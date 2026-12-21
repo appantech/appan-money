@@ -1,0 +1,92 @@
+name: Deploy to i2k2 Server
+
+on:
+  push:
+    branches:
+      - main
+
+# Never cancel a running deploy: killing it mid-way could leave the live
+# directory renamed with only a partial copy in its place.
+concurrency:
+  group: deploy-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment: prod
+
+    env:
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      DEPLOY_PORT: ${{ secrets.DEPLOY_PORT || '22' }}
+      DEPLOY_USERNAME: ${{ secrets.DEPLOY_USERNAME }}
+      # sshpass reads the SSH password from $SSHPASS; the same password is used for sudo
+      SSHPASS: ${{ secrets.DEPLOY_PASSWORD }}
+      STAGING_DIR: /tmp/appanmoney-deploy-${{ github.run_id }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      # Production dependencies only; shipped with the app so the server needs no npm/network access
+      - name: Install dependencies
+        run: npm ci --omit=dev
+
+      - name: Smoke test
+        run: |
+          PORT=3999 node server.js &
+          for i in $(seq 1 20); do
+            curl -fsS -o /dev/null http://127.0.0.1:3999/ && break
+            sleep 0.5
+          done
+          curl -fsS -o /dev/null http://127.0.0.1:3999/
+          kill %1
+
+      - name: Package app
+        run: |
+          tar -czf build.tar.gz \
+            --exclude=.git --exclude=.github --exclude=.env --exclude='.env.*' \
+            --exclude=build.tar.gz \
+            .
+
+      # The server has no .env of its own: it is written from GitHub secrets on every deploy
+      - name: Create .env from secrets
+        env:
+          SESSION_SECRET: ${{ secrets.SESSION_SECRET }}
+          APP_PORT: ${{ secrets.APP_PORT || '3000' }}
+        run: |
+          if [ -z "$SESSION_SECRET" ]; then
+            echo "::error::SESSION_SECRET secret is not set" >&2
+            exit 1
+          fi
+          umask 077
+          {
+            echo "NODE_ENV=production"
+            echo "PORT=$APP_PORT"
+            echo "SESSION_SECRET=$SESSION_SECRET"
+          } > app.env
+
+      - name: Setup SSH
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq sshpass
+          mkdir -p ~/.ssh
+          ssh-keyscan -p "$DEPLOY_PORT" -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
+
+      - name: Upload build to server
+        run: |
+          sshpass -e ssh -p "$DEPLOY_PORT" "$DEPLOY_USERNAME@$DEPLOY_HOST" "mkdir -p -m 700 '$STAGING_DIR'"
+          sshpass -e scp -P "$DEPLOY_PORT" build.tar.gz app.env .github/scripts/deploy-server.sh \
+            "$DEPLOY_USERNAME@$DEPLOY_HOST:$STAGING_DIR/"
+
+      - name: Deploy on server (as root)
+        run: |
+          # Password goes over stdin to `sudo -S` so it never appears in the remote process list
+          printf '%s\n' "$SSHPASS" | sshpass -e ssh -p "$DEPLOY_PORT" "$DEPLOY_USERNAME@$DEPLOY_HOST" \
+            "sudo -S -p '' bash '$STAGING_DIR/deploy-server.sh' '$STAGING_DIR'"
