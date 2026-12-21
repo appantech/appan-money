@@ -1,0 +1,49 @@
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="/" class="brand" aria-label="Appan Money home">
+      <img src="/images/logo.jpg" alt="Appan Money" width="156" height="46">
+    </a>
+
+    <button class="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+      <span class="nav-toggle-open"><%- icons('menu', 24) %></span>
+      <span class="nav-toggle-close"><%- icons('close', 24) %></span>
+    </button>
+
+    <nav id="site-nav" class="site-nav" aria-label="Main">
+      <ul class="nav-list">
+        <% site.nav.forEach(function (item) {
+             const active = current === item.href || current.startsWith(item.href + '/'); %>
+          <% if (item.children) { %>
+            <li class="nav-item has-dropdown">
+              <a href="<%= item.href %>" class="nav-link<%= active ? ' is-active' : '' %>" aria-haspopup="true">
+                <%= item.label %> <%- icons('chevronDown', 16) %>
+              </a>
+              <ul class="dropdown">
+                <% item.children.forEach(function (child) { %>
+                  <li><a href="<%= child.href %>"><%= child.label %></a></li>
+                <% }) %>
+              </ul>
+            </li>
+          <% } else { %>
+            <li class="nav-item">
+              <a href="<%= item.href %>" class="nav-link<%= active ? ' is-active' : '' %>"><%= item.label %></a>
+            </li>
+          <% } %>
+        <% }) %>
+      </ul>
+      <div class="header-actions">
+        <% if (user) { %>
+          <a href="<%= user.role === 'distributor' ? '/distributor/dashboard' : '/dashboard' %>" class="btn btn-dark btn-sm">My dashboard</a>
+          <form method="post" action="/logout" class="logout-form">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button type="submit" class="btn btn-outline btn-sm">Log out</button>
+          </form>
+        <% } else { %>
+          <a href="<%= site.customerLoginUrl %>" class="btn btn-outline btn-sm">Customer login</a>
+          <a href="<%= site.distributorLoginUrl %>" class="btn btn-dark btn-sm">Distributor login</a>
+        <% } %>
+      </div>
+    </nav>
+  </div>
+</header>
+<main id="main">

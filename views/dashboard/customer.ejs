@@ -1,0 +1,136 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+<section class="dash-hero">
+  <div class="container dash-hero-inner">
+    <div>
+      <p class="eyebrow eyebrow-light">My dashboard</p>
+      <h1 class="dash-title">Hello, <%= user.name.split(' ')[0] %></h1>
+      <p class="dash-sub">Track your KYC status, SIP or lumpsum requests and enquiries in one place.</p>
+    </div>
+    <div class="btn-row" style="margin-top:0">
+      <a href="/start-sip" class="btn btn-yellow">Start a SIP <%- icons('arrowRight', 16) %></a>
+      <a href="/lumpsum" class="btn btn-ghost">Lumpsum investment</a>
+    </div>
+  </div>
+</section>
+
+<section class="section dash-section">
+  <div class="container">
+    <% if (welcome) { %>
+      <div class="alert alert-success" role="status">Welcome to Appan Money! Your account is ready. You can now submit SIP or lumpsum requests and track them here.</div>
+    <% } %>
+
+    <div class="grid-4 dash-stats">
+      <div class="card stat-card">
+        <span class="icon-tile"><%- icons('shield', 20) %></span>
+        <span class="stat-label">KYC status</span>
+        <p class="stat-value"><span class="badge badge-kyc-<%= user.kycStatus %>"><%= KYC_STATUSES[user.kycStatus] %></span></p>
+        <% if (user.kycStatus !== 'verified') { %><a href="/contact?topic=kyc" class="text-link">Get KYC assistance →</a><% } %>
+      </div>
+      <div class="card stat-card">
+        <span class="icon-tile"><%- icons('calendar', 20) %></span>
+        <span class="stat-label">Investment requests</span>
+        <p class="stat-value"><%= requests.length %></p>
+      </div>
+      <div class="card stat-card">
+        <span class="icon-tile"><%- icons('layers', 20) %></span>
+        <span class="stat-label">Enquiries</span>
+        <p class="stat-value"><%= enquiries.length %></p>
+      </div>
+      <div class="card stat-card">
+        <span class="icon-tile is-cream"><%- icons('wallet', 20) %></span>
+        <span class="stat-label">Contact details</span>
+        <p class="stat-value stat-small"><%= user.email %><br><%= user.phone %></p>
+        <a href="/dashboard/profile" class="text-link">Edit profile →</a>
+      </div>
+    </div>
+
+    <div class="card dash-panel">
+      <div class="dash-panel-head">
+        <h2>My investment requests</h2>
+        <a href="/start-sip" class="btn btn-dark btn-sm">New SIP request</a>
+      </div>
+      <% if (!requests.length) { %>
+        <div class="empty">
+          <p>You haven’t submitted any SIP or lumpsum requests yet.</p>
+          <div class="btn-row" style="justify-content:center;margin-top:20px">
+            <a href="/start-sip" class="btn btn-dark">Start a SIP <%- icons('arrowRight', 16) %></a>
+            <a href="/lumpsum" class="btn btn-outline">Lumpsum request</a>
+          </div>
+        </div>
+      <% } else { %>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Type</th>
+                <th>Amount</th>
+                <th>Category</th>
+                <th>Horizon &amp; goal</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% requests.forEach(function (r) { %>
+                <tr>
+                  <td><%= fmtDate(r.createdAt) %></td>
+                  <td><strong><%= REQUEST_TYPES[r.type] || r.type %></strong><% if (r.frequency) { %> (<%= r.frequency %>)<% } %></td>
+                  <td><%= fmtINR(r.amount) %></td>
+                  <td><%= fundCategory(r.category) %></td>
+                  <td><%= r.years ? r.years + ' yrs' : '—' %><% if (r.goal) { %><br><span class="field-hint"><%= r.goal %></span><% } %></td>
+                  <td><span class="badge badge-<%= r.status %>"><%= STATUSES[r.status] || r.status %></span></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </div>
+
+    <div class="card dash-panel">
+      <div class="dash-panel-head">
+        <h2>My enquiries</h2>
+        <a href="/contact" class="btn btn-outline btn-sm">Send an enquiry</a>
+      </div>
+      <% if (!enquiries.length) { %>
+        <div class="empty">
+          <p>No enquiries yet. Have a question about KYC, SIPs or mutual funds? <a href="/contact" class="text-link">Contact us</a>.</p>
+        </div>
+      <% } else { %>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Topic</th>
+                <th>Message</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% enquiries.forEach(function (e) { %>
+                <tr>
+                  <td><%= fmtDate(e.createdAt) %></td>
+                  <td><strong><%= ENQUIRY_TOPICS[e.topic] || e.topic %></strong></td>
+                  <td class="cell-message"><%= e.message %></td>
+                  <td><span class="badge badge-<%= e.status %>"><%= STATUSES[e.status] || e.status %></span></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </div>
+
+    <div class="grid-4 dash-tools">
+      <% tools.forEach(function (t) { %>
+        <a href="/tools#<%= t.id %>" class="card card-hover">
+          <div class="card-top"><span class="icon-tile is-cream"><%- icons(t.icon, 20) %></span></div>
+          <h3><%= t.title %></h3>
+        </a>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<%- include('../partials/footer') %>

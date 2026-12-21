@@ -1,0 +1,153 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+<section class="dash-hero">
+  <div class="container dash-hero-inner">
+    <div>
+      <p class="eyebrow eyebrow-light">Distributor dashboard</p>
+      <h1 class="dash-title">Hello, <%= user.name.split(' ')[0] %></h1>
+      <p class="dash-sub">Review investor requests, respond to enquiries and update KYC status.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section dash-section">
+  <div class="container">
+    <div class="grid-4 dash-stats">
+      <div class="card stat-card">
+        <span class="icon-tile"><%- icons('calendar', 20) %></span>
+        <span class="stat-label">Total requests</span>
+        <p class="stat-value"><%= counts.requests %></p>
+      </div>
+      <div class="card stat-card">
+        <span class="icon-tile is-cream"><%- icons('trendingUp', 20) %></span>
+        <span class="stat-label">New requests</span>
+        <p class="stat-value"><%= counts.newRequests %></p>
+      </div>
+      <div class="card stat-card">
+        <span class="icon-tile"><%- icons('layers', 20) %></span>
+        <span class="stat-label">New enquiries</span>
+        <p class="stat-value"><%= counts.newEnquiries %></p>
+      </div>
+      <div class="card stat-card">
+        <span class="icon-tile"><%- icons('shield', 20) %></span>
+        <span class="stat-label">Registered investors</span>
+        <p class="stat-value"><%= counts.investors %></p>
+      </div>
+    </div>
+
+    <div class="card dash-panel">
+      <div class="dash-panel-head">
+        <nav class="tabs" aria-label="Dashboard sections">
+          <a href="/distributor/dashboard?tab=requests" class="<%= tab === 'requests' ? 'is-active' : '' %>">Requests (<%= counts.requests %>)</a>
+          <a href="/distributor/dashboard?tab=enquiries" class="<%= tab === 'enquiries' ? 'is-active' : '' %>">Enquiries (<%= counts.enquiries %>)</a>
+          <a href="/distributor/dashboard?tab=investors" class="<%= tab === 'investors' ? 'is-active' : '' %>">Investors (<%= counts.investors %>)</a>
+        </nav>
+
+        <form method="get" action="/distributor/dashboard" class="filter">
+          <input type="hidden" name="tab" value="<%= tab %>">
+          <% const filterMap = tab === 'investors' ? KYC_STATUSES : STATUSES; %>
+          <select name="status" aria-label="Filter by status" data-auto-submit>
+            <option value="">All statuses</option>
+            <% Object.entries(filterMap).forEach(function ([val, label]) { %>
+              <option value="<%= val %>"<%= statusFilter === val ? ' selected' : '' %>><%= label %></option>
+            <% }) %>
+          </select>
+        </form>
+      </div>
+
+      <% if (tab === 'requests') { %>
+        <% if (!requests.length) { %>
+          <div class="empty"><p>No investment requests match this filter.</p></div>
+        <% } else { %>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Investor</th>
+                  <th>Type &amp; Amount</th>
+                  <th>Category &amp; Goal</th>
+                  <th>Status</th>
+                  <th>Update</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% requests.forEach(function (r) { %>
+                  <tr>
+                    <td><%= fmtDate(r.createdAt) %></td>
+                    <td><strong><%= r.name %></strong><br><span class="field-hint"><%= r.email %> · <%= r.phone %></span></td>
+                    <td><strong><%= REQUEST_TYPES[r.type] || r.type %></strong> · <%= fmtINR(r.amount) %><% if (r.frequency) { %><br><span class="field-hint"><%= r.frequency %></span><% } %></td>
+                    <td><%= fundCategory(r.category) %><% if (r.years) { %> · <%= r.years %> yrs<% } %><% if (r.goal) { %><br><span class="field-hint"><%= r.goal %></span><% } %></td>
+                    <td><span class="badge badge-<%= r.status %>"><%= STATUSES[r.status] || r.status %></span></td>
+                    <td><%- include('../partials/status-form', { action: '/distributor/requests/' + r.id + '/status', options: STATUSES, currentStatus: r.status, label: 'Update request status' }) %></td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      <% } else if (tab === 'enquiries') { %>
+        <% if (!enquiries.length) { %>
+          <div class="empty"><p>No enquiries match this filter.</p></div>
+        <% } else { %>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Contact</th>
+                  <th>Topic</th>
+                  <th>Message</th>
+                  <th>Status</th>
+                  <th>Update</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% enquiries.forEach(function (e) { %>
+                  <tr>
+                    <td><%= fmtDate(e.createdAt) %></td>
+                    <td><strong><%= e.name %></strong><br><span class="field-hint"><%= e.email %><% if (e.phone) { %> · <%= e.phone %><% } %></span></td>
+                    <td><%= ENQUIRY_TOPICS[e.topic] || e.topic %></td>
+                    <td class="cell-message"><%= e.message %></td>
+                    <td><span class="badge badge-<%= e.status %>"><%= STATUSES[e.status] || e.status %></span></td>
+                    <td><%- include('../partials/status-form', { action: '/distributor/enquiries/' + e.id + '/status', options: STATUSES, currentStatus: e.status, label: 'Update enquiry status' }) %></td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      <% } else { %>
+        <% if (!investors.length) { %>
+          <div class="empty"><p>No registered investors match this filter.</p></div>
+        <% } else { %>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Joined</th>
+                  <th>Name</th>
+                  <th>Contact</th>
+                  <th>KYC status</th>
+                  <th>Update KYC</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% investors.forEach(function (inv) { %>
+                  <tr>
+                    <td><%= fmtDate(inv.createdAt) %></td>
+                    <td><strong><%= inv.name %></strong></td>
+                    <td><%= inv.email %><br><span class="field-hint"><%= inv.phone %></span></td>
+                    <td><span class="badge badge-kyc-<%= inv.kycStatus %>"><%= KYC_STATUSES[inv.kycStatus] || inv.kycStatus %></span></td>
+                    <td><%- include('../partials/status-form', { action: '/distributor/investors/' + inv.id + '/kyc', options: KYC_STATUSES, currentStatus: inv.kycStatus, label: 'Update KYC status' }) %></td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      <% } %>
+    </div>
+  </div>
+</section>
+<%- include('../partials/footer') %>

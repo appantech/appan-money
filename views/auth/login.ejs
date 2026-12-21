@@ -1,0 +1,39 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+<section class="auth-section">
+  <div class="container auth-wrap">
+    <%- include('../partials/auth-aside', role === 'distributor' ? {
+      asideEyebrow: 'Partner portal',
+      asideTitle: 'Manage your investors and requests.',
+      asidePoints: ['View new investor enquiries.', 'Track SIP and lumpsum requests.', 'Update request status as you process them.', 'Access restricted to registered distributors.']
+    } : {}) %>
+    <div class="auth-card">
+      <p class="eyebrow"><%= role === 'distributor' ? 'Distributor' : 'Customer' %> login</p>
+      <h1 class="auth-title"><%= cfg.heading %></h1>
+      <p class="auth-intro"><%= cfg.intro %></p>
+
+      <% if (notice) { %><div class="alert alert-success" role="status"><%= notice %></div><% } %>
+      <% if (error) { %><div class="alert alert-error" role="alert"><%= error %></div><% } %>
+
+      <form method="post" action="<%= cfg.loginPath %>" class="form" novalidate>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="hidden" name="next" value="<%= next %>">
+        <%- include('../partials/field', { name: 'email', label: 'Email', type: 'email', value: values.email, error: null, autocomplete: 'email', required: true }) %>
+        <%- include('../partials/field', { name: 'password', label: 'Password', type: 'password', error: null, autocomplete: 'current-password', required: true }) %>
+        <div class="form-row-between">
+          <a href="/forgot-password" class="text-link">Forgot password?</a>
+        </div>
+        <button type="submit" class="btn btn-dark btn-block">Log in <%- icons('arrowRight', 16) %></button>
+      </form>
+
+      <% if (role === 'customer') { %>
+        <p class="auth-switch">New to Appan Money? <a href="/signup" class="text-link">Create an account</a></p>
+        <p class="auth-switch small">Are you a distributor? <a href="https://www.appanmoney.com/Login" class="text-link">Distributor login</a></p>
+      <% } else { %>
+        <p class="auth-switch">Want to partner with Appan Money? <a href="/contact?topic=distributor" class="text-link">Apply as a distributor</a></p>
+        <p class="auth-switch small">Investor? <a href="https://www.appanmoney.com/" class="text-link">Customer login</a></p>
+      <% } %>
+    </div>
+  </div>
+</section>
+<%- include('../partials/footer') %>

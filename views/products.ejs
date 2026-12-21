@@ -1,0 +1,44 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<%- include('partials/page-hero', {
+  crumb: 'Products',
+  heading: 'Explore Investment Options That Match Your Financial Goals',
+  intro: ['Mutual funds offer different investment approaches based on their objectives, underlying assets and risk profiles. At Appan Money, explore various mutual fund categories and understand their features before making investment decisions.'],
+  toc: products.map(function (p) { return { id: p.id, label: p.tocTitle || p.title }; })
+}) %>
+
+<section class="section section-gray">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Investment options</p>
+      <h2 class="section-title">Explore mutual funds and investment methods</h2>
+    </div>
+    <div class="detail-list">
+      <% products.forEach(function (p, i) { %>
+        <article class="card detail-card" id="<%= p.id %>">
+          <div>
+            <p class="card-label">Product / 0<%= i + 1 %></p>
+            <h3><%= p.title %></h3>
+            <p class="detail-sub"><%= p.subtitle %></p>
+          </div>
+          <div class="detail-body">
+            <p><%= p.body %></p>
+            <ul class="bullets">
+              <% p.points.forEach(function (pt) { %><li><%= pt %></li><% }) %>
+            </ul>
+            <a href="<%= p.href %>" class="btn btn-dark"><%= p.cta %> <%- icons('arrowRight', 16) %></a>
+          </div>
+        </article>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/cta-band', {
+  heading: 'The right investment decision begins with understanding.',
+  text: 'Explore mutual fund categories and learn about their features, objectives and associated risks before investing.',
+  button: null
+}) %>
+
+<%- include('partials/footer') %>

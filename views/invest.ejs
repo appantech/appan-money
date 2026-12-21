@@ -1,0 +1,85 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<%- include('partials/page-hero', { crumb: cfg.crumb, heading: cfg.heading, intro: [cfg.intro], toc: null, image: null }) %>
+
+<section class="section section-gray">
+  <div class="container invest-grid">
+    <div class="card form-card">
+      <% if (sent) { %>
+        <div class="success-state">
+          <span class="success-icon"><%- icons('check', 28) %></span>
+          <h2>Request received</h2>
+          <p>Thank you! Your Nivesh Sathi will contact you to discuss suitable schemes, complete KYC if needed and take your <%= type === 'sip' ? 'SIP' : 'investment' %> forward. No money has been debited.</p>
+          <div class="btn-row" style="justify-content:center">
+            <% if (user) { %><a href="/dashboard" class="btn btn-dark">View in my dashboard <%- icons('arrowRight', 16) %></a>
+            <% } else { %><a href="https://www.appanmoney.com/" class="btn btn-dark">Create an account to track it <%- icons('arrowRight', 16) %></a><% } %>
+            <a href="/" class="btn btn-outline">Back to Home</a>
+          </div>
+        </div>
+      <% } else { %>
+        <p class="card-label"><%= type === 'sip' ? 'SIP request' : 'Lumpsum request' %></p>
+        <h2 class="panel-title">Tell us about your investment</h2>
+        <% if (!user) { %><p class="form-note" style="margin-bottom:22px">Already have an account? <a href="https://www.appanmoney.com/" class="text-link">Log in</a> to track this request in your dashboard.</p><% } %>
+        <form method="post" action="<%= cfg.path %>" class="form" novalidate>
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+          <div class="form-grid-2">
+            <%- include('partials/field', { name: 'name', label: 'Full name', value: values.name, error: errors.name, autocomplete: 'name', required: true }) %>
+            <%- include('partials/field', { name: 'phone', label: 'Mobile number', type: 'tel', value: values.phone, error: errors.phone, autocomplete: 'tel', required: true }) %>
+          </div>
+          <%- include('partials/field', { name: 'email', label: 'Email', type: 'email', value: values.email, error: errors.email, autocomplete: 'email', required: true }) %>
+          <div class="form-grid-2">
+            <%- include('partials/field', { name: 'amount', label: cfg.amountLabel, type: 'number', value: values.amount, error: errors.amount, attrs: 'min="' + cfg.minAmount + '" step="500" inputmode="numeric" data-invest="amount"', hint: 'Minimum ₹' + cfg.minAmount.toLocaleString('en-IN') + '; varies by scheme.', required: true }) %>
+            <% if (type === 'sip') { %>
+              <%- include('partials/field', { name: 'frequency', label: 'Frequency', type: 'select', value: values.frequency, error: errors.frequency, options: [['monthly', 'Monthly'], ['quarterly', 'Quarterly']], required: true }) %>
+            <% } else { %>
+              <%- include('partials/field', { name: 'years', label: 'Investment horizon (years)', type: 'number', value: values.years, error: errors.years, attrs: 'min="1" max="50" data-invest="years"' }) %>
+            <% } %>
+          </div>
+          <div class="form-grid-2">
+            <%- include('partials/field', { name: 'category', label: 'Preferred fund category', type: 'select', value: values.category, error: errors.category, options: Object.keys(FUND_CATEGORIES).map(function (k) { return [k, FUND_CATEGORIES[k]]; }), required: true }) %>
+            <% if (type === 'sip') { %>
+              <%- include('partials/field', { name: 'years', label: 'Investment horizon (years)', type: 'number', value: values.years, error: errors.years, attrs: 'min="1" max="50" data-invest="years"' }) %>
+            <% } else { %>
+              <%- include('partials/field', { name: 'goal', label: 'Financial goal', type: 'select', value: values.goal, error: errors.goal, options: [['', 'Select (optional)']].concat(lifeGoals.map(function (g) { return [g, g]; })) }) %>
+            <% } %>
+          </div>
+          <% if (type === 'sip') { %>
+            <%- include('partials/field', { name: 'goal', label: 'Financial goal', type: 'select', value: values.goal, error: errors.goal, options: [['', 'Select (optional)']].concat(lifeGoals.map(function (g) { return [g, g]; })) }) %>
+          <% } %>
+          <%- include('partials/field', { name: 'notes', label: 'Anything else we should know?', type: 'textarea', value: values.notes, error: errors.notes }) %>
+          <div class="field<%= errors.consent ? ' has-error' : '' %>">
+            <label class="checkbox">
+              <input type="checkbox" name="consent" value="1">
+              <span>I understand that mutual fund investments are subject to market risks, returns are not guaranteed, and I should read all scheme-related documents carefully before investing.</span>
+            </label>
+            <% if (errors.consent) { %><p class="field-error"><%= errors.consent %></p><% } %>
+          </div>
+          <button type="submit" class="btn btn-dark">Submit request <%- icons('arrowRight', 16) %></button>
+          <p class="form-note">Submitting this form does not place an investment or debit any money. Your Nivesh Sathi will contact you first.</p>
+        </form>
+      <% } %>
+    </div>
+
+    <aside class="invest-side">
+      <div class="contact-box estimate" data-estimate="<%= cfg.calc %>" data-rate="12">
+        <p class="eyebrow eyebrow-light">Illustrative estimate</p>
+        <p class="estimate-label">Estimated value at 12% p.a.</p>
+        <p class="estimate-value" data-est="value">—</p>
+        <p class="estimate-meta">Invested: <span data-est="invested">—</span><br>Estimated returns: <span data-est="returns">—</span></p>
+        <a href="/tools#<%= cfg.calc %>" class="text-link light">Try the full calculator →</a>
+      </div>
+      <div class="card side-card">
+        <h3>How it works</h3>
+        <ol class="mini-steps">
+          <li>Submit your request</li>
+          <li>Your Nivesh Sathi calls you</li>
+          <li>Complete KYC (if not done)</li>
+          <li>Choose a scheme and invest through an AMFI-registered distributor</li>
+        </ol>
+      </div>
+      <p class="notice" style="margin-top:0">Estimates are illustrative and based on an assumed rate of return. Mutual fund investments are subject to market risks. Returns are market-linked and not guaranteed.</p>
+    </aside>
+  </div>
+</section>
+<%- include('partials/footer') %>

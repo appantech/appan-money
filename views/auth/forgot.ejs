@@ -1,0 +1,26 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+<section class="auth-section">
+  <div class="container auth-narrow">
+    <div class="auth-card">
+      <p class="eyebrow">Account help</p>
+      <h1 class="auth-title">Forgot your password?</h1>
+      <% if (sent) { %>
+        <div class="alert alert-success" role="status">If an account exists for <strong><%= values.email %></strong>, we’ve sent a link to reset your password. The link is valid for 1 hour.</div>
+        <% if (devLink) { %>
+          <div class="alert alert-dev"><strong>Development only:</strong> email sending isn’t set up yet, so here is the reset link: <a href="<%= devLink %>" class="text-link">Reset password</a></div>
+        <% } %>
+        <p class="auth-switch"><a href="https://www.appanmoney.com/" class="text-link">Back to login</a></p>
+      <% } else { %>
+        <p class="auth-intro">Enter the email you registered with and we’ll send you a link to set a new password.</p>
+        <form method="post" action="/forgot-password" class="form" novalidate>
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <%- include('../partials/field', { name: 'email', label: 'Email', type: 'email', value: values.email, error: error, autocomplete: 'email', required: true }) %>
+          <button type="submit" class="btn btn-dark btn-block">Send reset link <%- icons('arrowRight', 16) %></button>
+        </form>
+        <p class="auth-switch">Remembered it? <a href="https://www.appanmoney.com/" class="text-link">Back to login</a></p>
+      <% } %>
+    </div>
+  </div>
+</section>
+<%- include('../partials/footer') %>

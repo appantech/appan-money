@@ -1,0 +1,87 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<%- include('partials/page-hero', {
+  crumb: 'About Us',
+  heading: 'Helping You Understand Your Investment Journey',
+  intro: ['At Appan Money, we believe that financial awareness and informed decisions are important parts of building a structured investment journey. We are focused on making mutual fund investing easier to understand through accessible information, investor assistance and a simplified digital experience. Our approach is built around helping individuals, working professionals and business owners explore mutual fund investment options while understanding their objectives, features and associated risks.'],
+  toc: [
+    { id: 'mission', label: 'Our Mission' },
+    { id: 'vision', label: 'Our Vision' },
+    { id: 'values', label: 'Our Values' },
+    { id: 'contact', label: 'Contact' }
+  ]
+}) %>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">What guides us</p>
+      <h2 class="section-title">Our mission and vision</h2>
+    </div>
+    <div class="grid-2">
+      <div class="card mv-card" id="mission">
+        <span class="card-num">01</span>
+        <h3>Our Mission</h3>
+        <p>To make mutual fund investing more accessible and understandable by providing clear information, structured investor assistance and a transparent investment facilitation process.</p>
+      </div>
+      <div class="card mv-card is-cream" id="vision">
+        <span class="card-num">02</span>
+        <h3>Our Vision</h3>
+        <p>To build a trusted mutual fund distribution brand that encourages financial awareness and supports informed investment participation.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-gray" id="values">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">How we work</p>
+      <h2 class="section-title">Our Values</h2>
+    </div>
+    <div class="grid-3">
+      <% values.slice(0, 3).forEach(function (v, i) { %>
+        <div class="card value-card"><span class="card-num">0<%= i + 1 %></span><h3><%= v[0] %></h3><p><%= v[1] %></p></div>
+      <% }) %>
+    </div>
+    <div class="grid-2">
+      <% values.slice(3).forEach(function (v, i) { %>
+        <div class="card value-card"><span class="card-num">0<%= i + 4 %></span><h3><%= v[0] %></h3><p><%= v[1] %></p></div>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container split">
+    <div>
+      <p class="eyebrow">The Appan Money approach</p>
+      <h2 class="section-title">Why Appan Money?</h2>
+      <p class="why-title-sub">Your investment journey deserves clarity, understanding and the right information.</p>
+    </div>
+    <div class="why-right">
+      <p>Appan Money brings together mutual fund information, investor support and digital tools to help make the investment process easier to navigate.</p>
+      <h3>Let’s Take Your Investment Journey Forward.</h3>
+      <p>Connect with Appan Money and explore mutual fund investment opportunities.</p>
+      <a href="/contact" class="btn btn-dark" style="margin-top:22px">Get in Touch <%- icons('arrowRight', 16) %></a>
+    </div>
+  </div>
+</section>
+
+<section class="cta-band" id="contact">
+  <div class="container contact-grid">
+    <div>
+      <p class="eyebrow eyebrow-light">Contact</p>
+      <h2 class="cta-title">Connect with Appan Money</h2>
+      <p class="cta-text">Have questions about mutual fund investment options or need assistance with the investment process? We are here to help you get started.</p>
+    </div>
+    <div class="contact-box">
+      <p class="eyebrow eyebrow-light">Email</p>
+      <a class="contact-email" href="mailto:<%= site.email %>"><%= site.email %></a>
+      <a class="btn btn-yellow" href="/contact">Send Us an Enquiry <%- icons('arrowRight', 16) %></a>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

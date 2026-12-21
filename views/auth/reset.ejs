@@ -1,0 +1,24 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+<section class="auth-section">
+  <div class="container auth-narrow">
+    <div class="auth-card">
+      <p class="eyebrow">Account help</p>
+      <h1 class="auth-title">Set a new password</h1>
+      <% if (!valid) { %>
+        <div class="alert alert-error" role="alert">This password reset link is invalid or has expired.</div>
+        <a href="/forgot-password" class="btn btn-dark">Request a new link <%- icons('arrowRight', 16) %></a>
+      <% } else { %>
+        <p class="auth-intro">Choose a new password for your account (at least 8 characters).</p>
+        <form method="post" action="/reset-password" class="form" novalidate>
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="hidden" name="token" value="<%= token %>">
+          <%- include('../partials/field', { name: 'password', label: 'New password', type: 'password', error: errors.password, autocomplete: 'new-password', required: true }) %>
+          <%- include('../partials/field', { name: 'confirm', label: 'Confirm password', type: 'password', error: errors.confirm, autocomplete: 'new-password', required: true }) %>
+          <button type="submit" class="btn btn-dark btn-block">Update password <%- icons('arrowRight', 16) %></button>
+        </form>
+      <% } %>
+    </div>
+  </div>
+</section>
+<%- include('../partials/footer') %>

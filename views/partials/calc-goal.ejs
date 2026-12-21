@@ -1,0 +1,18 @@
+<form class="calc" id="calc-goal" data-calc="goal" novalidate>
+  <div class="calc-fields">
+    <div class="calc-field full"><label for="goal-name">Financial goal</label>
+      <select id="goal-name" name="goal">
+        <option>Wealth Creation</option><option>Children’s Education</option><option>Dream Home</option>
+        <option>Retirement Planning</option><option>Future Financial Security</option>
+      </select>
+    </div>
+    <div class="calc-field full"><label for="goal-target">Target amount (₹)</label><input id="goal-target" name="target" type="number" min="1000" step="1000" value="2500000" inputmode="numeric"></div>
+    <div class="calc-field"><label for="goal-years">Duration (years)</label><input id="goal-years" name="years" type="number" min="1" max="50" step="1" value="10"></div>
+    <div class="calc-field"><label for="goal-rate">Expected annual return (%)</label><input id="goal-rate" name="rate" type="number" min="0" max="50" step="0.1" value="12"></div>
+  </div>
+  <div class="calc-results" aria-live="polite">
+    <div class="calc-result is-main"><span>Estimated monthly SIP</span><strong data-out="sip">—</strong></div>
+    <div class="calc-result"><span>One-time investment needed</span><strong data-out="lumpsum">—</strong></div>
+    <div class="calc-result"><span>Potential investment value</span><strong data-out="value">—</strong></div>
+  </div>
+</form>

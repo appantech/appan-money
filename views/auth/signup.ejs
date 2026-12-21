@@ -1,0 +1,33 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+<section class="auth-section">
+  <div class="container auth-wrap">
+    <%- include('../partials/auth-aside') %>
+    <div class="auth-card">
+      <p class="eyebrow">Create account</p>
+      <h1 class="auth-title">Create your account</h1>
+      <p class="auth-intro">Set up your free Appan Money investor account to track KYC and investment requests.</p>
+
+      <form method="post" action="/signup" class="form" novalidate>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <%- include('../partials/field', { name: 'name', label: 'Full name', value: values.name, error: errors.name, autocomplete: 'name', required: true }) %>
+        <%- include('../partials/field', { name: 'email', label: 'Email', type: 'email', value: values.email, error: errors.email, autocomplete: 'email', required: true }) %>
+        <%- include('../partials/field', { name: 'phone', label: 'Mobile number', type: 'tel', value: values.phone, error: errors.phone, autocomplete: 'tel', required: true }) %>
+        <div class="form-grid-2">
+          <%- include('../partials/field', { name: 'password', label: 'Password', type: 'password', error: errors.password, autocomplete: 'new-password', hint: 'At least 8 characters.', required: true }) %>
+          <%- include('../partials/field', { name: 'confirm', label: 'Confirm password', type: 'password', error: errors.confirm, autocomplete: 'new-password', required: true }) %>
+        </div>
+        <div class="field<%= errors.terms ? ' has-error' : '' %>">
+          <label class="checkbox">
+            <input type="checkbox" name="terms" value="1">
+            <span>I accept the <a href="/terms" class="text-link">Terms &amp; Conditions</a> and <a href="/privacy-policy" class="text-link">Privacy Policy</a>.</span>
+          </label>
+          <% if (errors.terms) { %><p class="field-error"><%= errors.terms %></p><% } %>
+        </div>
+        <button type="submit" class="btn btn-dark btn-block">Create account <%- icons('arrowRight', 16) %></button>
+      </form>
+      <p class="auth-switch">Already have an account? <a href="https://www.appanmoney.com/" class="text-link">Log in</a></p>
+    </div>
+  </div>
+</section>
+<%- include('../partials/footer') %>

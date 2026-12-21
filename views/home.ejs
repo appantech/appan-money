@@ -1,0 +1,166 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow eyebrow-light">Your financial future starts here</p>
+      <h1 class="hero-title">Invest Today. Build <span class="accent">Towards Tomorrow.</span></h1>
+      <p class="hero-sub">Your Financial Goals. Your Investment Journey.</p>
+      <p class="hero-text">Explore mutual fund investment opportunities with Appan Money. Understand different investment options, discover SIPs and take informed steps towards your financial goals.</p>
+      <div class="btn-row">
+        <a href="/products" class="btn btn-yellow">Explore Products <%- icons('arrowRight', 16) %></a>
+        <a href="/nivesh-sathi" class="btn btn-ghost">Meet Your Nivesh Sathi</a>
+      </div>
+    </div>
+    <div class="hero-media">
+      <img src="/images/hero-couple.jpg" alt="A couple planning their finances together at home" width="560" height="422">
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container split split-about">
+    <div>
+      <p class="eyebrow">01 <span>/</span> About Appan Money</p>
+      <h2 class="section-title">Making Mutual Fund Investing Easier to Understand</h2>
+    </div>
+    <div>
+      <p>Every financial journey begins with a goal. At Appan Money, we believe that understanding your investment options is the first step towards making informed financial decisions. We aim to simplify mutual fund investing through accessible information, investor assistance and a structured investment process. Whether you are beginning your investment journey or exploring new opportunities, Appan Money helps you understand mutual fund investment options with greater clarity.</p>
+      <a href="/about" class="btn btn-dark" style="margin-top:22px">Know More About Us <%- icons('arrowRight', 16) %></a>
+    </div>
+  </div>
+</section>
+
+<section class="section section-gray">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">02 <span>/</span> Products</p>
+      <h2 class="section-title">Discover Mutual Fund Investment<br> Opportunities</h2>
+      <p class="section-lead">Every investor has different financial goals, preferences and investment horizons. Explore different mutual fund categories and understand the options available.</p>
+    </div>
+    <div class="grid-3">
+      <% products.slice(0, 3).forEach(function (p, i) { %>
+        <a href="<%= p.href %>" class="card card-hover">
+          <div class="card-top"><span class="icon-tile"><%- icons(p.icon, 20) %></span><span class="card-num">0<%= i + 1 %></span></div>
+          <h3><%= p.title %></h3>
+          <p><%= p.short %></p>
+        </a>
+      <% }) %>
+    </div>
+    <div class="grid-2">
+      <% products.slice(3).forEach(function (p, i) { %>
+        <a href="<%= p.href %>" class="card card-hover">
+          <div class="card-top"><span class="icon-tile"><%- icons(p.icon, 20) %></span><span class="card-num">0<%= i + 4 %></span></div>
+          <h3><%= p.title %></h3>
+          <p><%= p.short %></p>
+        </a>
+      <% }) %>
+    </div>
+    <a href="/products" class="btn btn-dark cards-cta">Explore All Products <%- icons('arrowRight', 16) %></a>
+  </div>
+</section>
+
+<section class="section section-dark">
+  <div class="container nivesh-grid">
+    <img src="/images/nivesh-sathi.jpg" alt="A Nivesh Sathi advisor helping an investor" width="548" height="435" loading="lazy">
+    <div>
+      <p class="eyebrow eyebrow-light">03 <span>/</span> Nivesh Sathi</p>
+      <h2 class="section-title">Meet Your Mutual Fund Nivesh Sathi</h2>
+      <p class="nivesh-sub">Your Smart Companion for Mutual Fund Investments.</p>
+      <p>When you are ready to invest, Nivesh Sathi helps you navigate the investment process with structured assistance and accessible tools.</p>
+      <ul class="check-list">
+        <% niveshPoints.forEach(function (pt) { %><li><%- icons('check', 18) %><span><%= pt %></span></li><% }) %>
+      </ul>
+      <a href="/start-sip" class="btn btn-yellow" style="margin-top:35px">Start Investing with Nivesh Sathi <%- icons('arrowRight', 16) %></a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">04 <span>/</span> Planning tools</p>
+      <h2 class="section-title">Smart Financial Tools for Informed<br> Investment Planning</h2>
+      <p class="section-lead">Make investment calculations easier with our financial tools. Explore potential investment values and understand how different investment approaches work.</p>
+    </div>
+    <div class="grid-4">
+      <% tools.forEach(function (t, i) { %>
+        <a href="/tools#<%= t.id %>" class="card card-hover">
+          <div class="card-top"><span class="icon-tile is-cream"><%- icons(t.icon, 20) %></span><span class="card-num">0<%= i + 1 %></span></div>
+          <h3><%= t.title %></h3>
+          <p><%= t.short %></p>
+        </a>
+      <% }) %>
+    </div>
+    <a href="/tools" class="btn btn-dark cards-cta">Explore All Tools <%- icons('arrowRight', 16) %></a>
+  </div>
+</section>
+
+<section class="section section-gray">
+  <div class="container approach-grid">
+    <div>
+      <p class="eyebrow">05 <span>/</span> Our approach</p>
+      <h2 class="section-title">A Clearer Approach to Your Investment Journey</h2>
+      <div class="approach-visual">
+        <img src="/images/app-preview.png" alt="Illustrative preview of the Appan Money app" width="560" height="386">
+      </div>
+    </div>
+    <ol class="approach-list">
+      <% approach.forEach(function (a, i) { %>
+        <li class="approach-item">
+          <span class="num">0<%= i + 1 %></span>
+          <h3><%= a[0] %></h3>
+          <p><%= a[1] %></p>
+        </li>
+      <% }) %>
+    </ol>
+  </div>
+</section>
+
+<section class="section section-cream">
+  <div class="container split">
+    <div>
+      <p class="eyebrow">06 <span>/</span> Life goals</p>
+      <h2 class="section-title">Every Dream Deserves a Financial Plan</h2>
+      <p class="section-lead">Different life goals require different financial approaches. Explore how mutual fund investments may fit into your financial planning.</p>
+      <a href="/tools#goal" class="btn btn-dark" style="margin-top:28px">Plan Your Financial Goals <%- icons('arrowRight', 16) %></a>
+    </div>
+    <ol class="goal-list">
+      <% lifeGoals.forEach(function (g, i) { %>
+        <li class="goal-item"><span class="num">0<%= i + 1 %></span><%= g %></li>
+      <% }) %>
+    </ol>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container split">
+    <div>
+      <p class="eyebrow">07 <span>/</span> FAQ</p>
+      <h2 class="section-title">Your questions, answered</h2>
+      <p class="section-lead">Find answers to common questions about mutual funds, SIP investments, investment risks, KYC and Appan Money services.</p>
+      <a href="/faq" class="btn btn-dark" style="margin-top:28px">See All FAQs <%- icons('arrowRight', 16) %></a>
+    </div>
+    <div class="accordion">
+      <% homeFaqs.forEach(function (f, i) { %>
+        <div class="acc-item">
+          <button class="acc-trigger" aria-expanded="false" aria-controls="faq-<%= i %>">
+            <%= f[0] %> <%- icons('plus', 20) %>
+          </button>
+          <div class="acc-panel" id="faq-<%= i %>" role="region"><div><p><%= f[1] %></p></div></div>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/cta-band', {
+  side: true,
+  eyebrow: 'Take the first step',
+  heading: 'Your Financial Journey Starts with an Informed Decision.',
+  text: 'Take the first step towards understanding mutual fund investments. Explore your options and connect with Appan Money.',
+  button: { label: 'Get Started Today', href: 'https://www.appanmoney.com/' }
+}) %>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,73 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<%- include('partials/page-hero', {
+  crumb: a.crumb,
+  heading: a.heading,
+  intro: a.intro,
+  actions: isOwn ? a.userActions : a.guestActions,
+  toc: null,
+  image: null
+}) %>
+
+<section class="section section-gray">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">01 <span>/</span> Benefits</p>
+      <h2 class="section-title"><%= a.benefitsTitle %></h2>
+    </div>
+    <div class="grid-3">
+      <% a.benefits.forEach(function (b, i) { %>
+        <div class="card">
+          <div class="card-top"><span class="icon-tile"><%- icons(b.icon, 20) %></span><span class="card-num"><%= String(i + 1).padStart(2, '0') %></span></div>
+          <h3><%= b.title %></h3>
+          <p><%= b.text %></p>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<section class="section section-cream">
+  <div class="container split">
+    <div>
+      <p class="eyebrow">02 <span>/</span> Process</p>
+      <h2 class="section-title"><%= a.stepsTitle %></h2>
+      <p class="section-lead"><%= a.stepsLead %></p>
+    </div>
+    <ol class="goal-list">
+      <% a.steps.forEach(function (s, i) { %>
+        <li class="goal-item"><span class="num">0<%= i + 1 %></span><%= s %></li>
+      <% }) %>
+    </ol>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container split">
+    <div>
+      <p class="eyebrow">03 <span>/</span> FAQ</p>
+      <h2 class="section-title">Common Questions</h2>
+      <p class="section-lead">Can’t find what you’re looking for? Our team is happy to help.</p>
+      <a href="/contact" class="btn btn-dark" style="margin-top:28px">Contact Us <%- icons('arrowRight', 16) %></a>
+    </div>
+    <div class="accordion">
+      <% a.faqs.forEach(function (f, i) { %>
+        <div class="acc-item">
+          <button class="acc-trigger" aria-expanded="false" aria-controls="aud-faq-<%= i %>">
+            <%= f[0] %> <%- icons('plus', 20) %>
+          </button>
+          <div class="acc-panel" id="aud-faq-<%= i %>" role="region"><div><p><%= f[1] %></p></div></div>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/cta-band', {
+  heading: a.cta.heading,
+  text: a.cta.text,
+  button: isOwn ? a.cta.user : a.cta.guest
+}) %>
+
+<%- include('partials/footer') %>

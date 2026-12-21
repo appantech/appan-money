@@ -1,0 +1,42 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+<section class="dash-hero">
+  <div class="container">
+    <p class="eyebrow eyebrow-light"><a href="/dashboard">My dashboard</a> <span>/</span> Profile</p>
+    <h1 class="dash-title">Profile &amp; security</h1>
+    <p class="dash-sub">Update your contact details or change your password.</p>
+  </div>
+</section>
+
+<section class="section dash-section">
+  <div class="container grid-2 profile-grid">
+    <div class="card dash-panel" style="margin:0">
+      <h2 class="panel-title">Contact details</h2>
+      <% if (saved) { %><div class="alert alert-success" role="status">Your profile details have been updated.</div><% } %>
+      <form method="post" action="/dashboard/profile" class="form" novalidate>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <%- include('../partials/field', { name: 'name', label: 'Full name', value: values.name, error: errors.name, autocomplete: 'name', required: true }) %>
+        <div class="field">
+          <label for="f-email-ro">Email</label>
+          <input id="f-email-ro" type="email" value="<%= user.email %>" disabled>
+          <p class="field-hint">Email cannot be changed here.</p>
+        </div>
+        <%- include('../partials/field', { name: 'phone', label: 'Mobile number', type: 'tel', value: values.phone, error: errors.phone, autocomplete: 'tel', required: true }) %>
+        <button type="submit" class="btn btn-dark">Save changes <%- icons('arrowRight', 16) %></button>
+      </form>
+    </div>
+
+    <div class="card dash-panel" style="margin:0">
+      <h2 class="panel-title">Change password</h2>
+      <% if (pwdSaved) { %><div class="alert alert-success" role="status">Your password has been updated.</div><% } %>
+      <form method="post" action="/dashboard/password" class="form" novalidate>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <%- include('../partials/field', { name: 'current', label: 'Current password', type: 'password', error: pwdErrors.current, autocomplete: 'current-password', required: true }) %>
+        <%- include('../partials/field', { name: 'password', label: 'New password', type: 'password', error: pwdErrors.password, autocomplete: 'new-password', hint: 'At least 8 characters.', required: true }) %>
+        <%- include('../partials/field', { name: 'confirm', label: 'Confirm new password', type: 'password', error: pwdErrors.confirm, autocomplete: 'new-password', required: true }) %>
+        <button type="submit" class="btn btn-dark">Update password <%- icons('arrowRight', 16) %></button>
+      </form>
+    </div>
+  </div>
+</section>
+<%- include('../partials/footer') %>

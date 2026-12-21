@@ -1,0 +1,66 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<%- include('partials/page-hero', {
+  crumb: 'Nivesh Sathi',
+  heading: 'Your Smart Companion for Mutual Fund Investments',
+  intro: ['When you are ready to invest, Nivesh Sathi helps you navigate the mutual fund investment process through structured assistance, useful tools and investor-focused support. Nivesh Sathi by Appan Money is designed to simplify the investment journey, from understanding your financial goals to completing applicable investment formalities.'],
+  toc: null,
+  image: { src: '/images/nivesh-sathi.jpg', alt: 'A Nivesh Sathi advisor helping an investor' }
+}) %>
+
+<section class="section section-gray">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">How we help</p>
+      <h2 class="section-title">Investment Assistance at Every Important Step</h2>
+    </div>
+    <div class="grid-3">
+      <% services.forEach(function (s, i) { %>
+        <div class="card step-card">
+          <p class="card-label">Service&nbsp;0<%= i + 1 %></p>
+          <h3><%= s[0] %></h3>
+          <p><%= s[1] %></p>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">The investment process</p>
+      <h2 class="section-title">Your Investment Journey, Step by Step</h2>
+    </div>
+    <ol class="grid-3">
+      <% steps.forEach(function (s, i) { %>
+        <li class="card step-card">
+          <p class="card-label">Step&nbsp;0<%= i + 1 %></p>
+          <h3><%= s[0] %></h3>
+          <p><%= s[1] %></p>
+        </li>
+      <% }) %>
+    </ol>
+  </div>
+</section>
+
+<section class="section section-gray">
+  <div class="container">
+    <h2 class="section-title section-head">Why Nivesh Sathi?</h2>
+    <div class="card why-card">
+      <ul class="bullets">
+        <% whyNivesh.forEach(function (w) { %><li><%= w %></li><% }) %>
+      </ul>
+    </div>
+    <p class="notice">Nivesh Sathi facilitates mutual fund investments exclusively through AMFI-registered Mutual Fund Distributors. Investment facilitation is subject to applicable regulatory requirements and investor eligibility. Mutual Fund investments are subject to market risks. Read all scheme-related documents carefully before investing. Returns are market-linked and are not guaranteed.</p>
+  </div>
+</section>
+
+<%- include('partials/cta-band', {
+  heading: 'Ready to Take Your First Investment Step?',
+  text: 'Let Nivesh Sathi help you navigate the mutual fund investment process with clarity and structured assistance.',
+  button: { label: 'Start Investing with Nivesh Sathi', href: '/start-sip' }
+}) %>
+
+<%- include('partials/footer') %>

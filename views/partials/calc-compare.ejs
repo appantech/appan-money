@@ -1,0 +1,15 @@
+<form class="calc" id="calc-compare" data-calc="compare" novalidate>
+  <div class="calc-fields">
+    <div class="calc-field"><label for="cmp-a">Category A</label>
+      <select id="cmp-a" name="a"><option value="equity" selected>Equity Funds</option><option value="debt">Debt Funds</option><option value="hybrid">Hybrid Funds</option><option value="index">Index Funds</option></select>
+    </div>
+    <div class="calc-field"><label for="cmp-b">Category B</label>
+      <select id="cmp-b" name="b"><option value="equity">Equity Funds</option><option value="debt" selected>Debt Funds</option><option value="hybrid">Hybrid Funds</option><option value="index">Index Funds</option></select>
+    </div>
+  </div>
+  <table class="compare-table" aria-live="polite">
+    <thead><tr><th>Parameter</th><td data-out="headA"></td><td data-out="headB"></td></tr></thead>
+    <tbody data-out="rows"></tbody>
+  </table>
+  <p class="calc-note">General category information only. Scheme-level comparison is available with Appan Money’s distributor support. Historical performance does not guarantee future returns.</p>
+</form>

@@ -1,0 +1,29 @@
+<%# Inner-page hero: breadcrumb, title, intro, optional "On this page" list %>
+<section class="hero hero-inner">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow eyebrow-light">Appan Money <span>/</span> <%= crumb %></p>
+      <h1 class="hero-title"><%= heading %></h1>
+      <% intro.forEach(function (p) { %><p class="hero-text"><%= p %></p><% }) %>
+      <% if (typeof actions !== 'undefined' && actions) { %>
+        <div class="btn-row">
+          <% actions.forEach(function (a, i) { %>
+            <a href="<%= a.href %>" class="btn <%= a.style %>"><%= a.label %><% if (i === 0) { %> <%- icons('arrowRight', 16) %><% } %></a>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+    <% if (typeof toc !== 'undefined' && toc) { %>
+      <aside class="toc" aria-label="On this page">
+        <p class="eyebrow eyebrow-light">On this page</p>
+        <ol>
+          <% toc.forEach(function (t, i) { %>
+            <li><a href="#<%= t.id %>"><span class="toc-num"><%= String(i + 1).padStart(2, '0') %></span><%= t.label %></a></li>
+          <% }) %>
+        </ol>
+      </aside>
+    <% } else if (typeof image !== 'undefined' && image) { %>
+      <div class="hero-media"><img src="<%= image.src %>" alt="<%= image.alt %>" width="548" height="435"></div>
+    <% } %>
+  </div>
+</section>

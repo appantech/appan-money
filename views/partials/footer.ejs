@@ -1,0 +1,33 @@
+</main>
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="/" aria-label="Appan Money home"><img src="/images/logo.jpg" alt="Appan Money" width="231" height="68"></a>
+        <p class="footer-tagline"><%= site.tagline %></p>
+        <a class="footer-email" href="mailto:<%= site.email %>"><%= site.email %></a>
+      </div>
+      <% site.footer.forEach(function (col) { %>
+        <div class="footer-col">
+          <h3><%= col.title %></h3>
+          <ul>
+            <% col.links.forEach(function (link) { %>
+              <li><a href="<%= link.href %>"><%= link.label %></a></li>
+            <% }) %>
+          </ul>
+        </div>
+      <% }) %>
+    </div>
+    <div class="footer-legal">
+      <p class="footer-arn">AMFI-registered Mutual Fund Distributor · ARN: <%- fill('{arn}') %></p>
+      <ul>
+        <% site.legalLinks.forEach(function (l) { %><li><a href="<%= l.href %>"><%= l.label %></a></li><% }) %>
+      </ul>
+    </div>
+    <p class="footer-disclaimer"><%= site.disclaimer %></p>
+    <p class="footer-copy">© <%= new Date().getFullYear() %> Appan Money. All rights reserved.</p>
+  </div>
+</footer>
+<script src="/js/main.js" defer></script>
+</body>
+</html>

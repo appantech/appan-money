@@ -1,0 +1,90 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<section class="hero hero-inner">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow eyebrow-light"><a href="/products">Products</a> <span>/</span> <%= fund.name %></p>
+      <h1 class="hero-title"><%= fund.heading %></h1>
+      <p class="hero-text"><%= fund.intro %></p>
+      <div class="btn-row">
+        <a href="/start-sip?category=<%= fund.category %>" class="btn btn-yellow">Start a SIP <%- icons('arrowRight', 16) %></a>
+        <a href="/lumpsum?category=<%= fund.category %>" class="btn btn-ghost">Invest lumpsum</a>
+      </div>
+    </div>
+    <aside class="toc">
+      <p class="eyebrow eyebrow-light">At a glance</p>
+      <dl class="glance">
+        <div><dt>Risk level</dt><dd><%= fund.riskLevel %></dd></div>
+        <div><dt>Typical horizon</dt><dd><%= fund.horizon %></dd></div>
+        <div><dt>Ways to invest</dt><dd>SIP or lumpsum</dd></div>
+      </dl>
+    </aside>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container grid-2">
+    <div class="card mv-card">
+      <span class="card-num">01</span>
+      <h3>May be suitable for</h3>
+      <ul class="bullets"><% fund.suitedFor.forEach(function (s) { %><li><%= s %></li><% }) %></ul>
+    </div>
+    <div class="card mv-card is-cream">
+      <span class="card-num">02</span>
+      <h3>Key risks to understand</h3>
+      <ul class="bullets"><% fund.risks.forEach(function (s) { %><li><%= s %></li><% }) %></ul>
+    </div>
+  </div>
+</section>
+
+<section class="section section-gray">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Fund categories</p>
+      <h2 class="section-title">Types of <%= fund.name.toLowerCase() %></h2>
+      <p class="section-lead">Mutual fund schemes are grouped into categories defined by SEBI, so schemes in the same category follow similar investment rules.</p>
+    </div>
+    <div class="grid-3">
+      <% fund.types.forEach(function (t, i) { %>
+        <div class="card step-card">
+          <p class="card-label"><%= String(i + 1).padStart(2, '0') %></p>
+          <h3><%= t[0] %></h3>
+          <p><%= t[1] %></p>
+        </div>
+      <% }) %>
+    </div>
+    <p class="notice">Category descriptions are simplified for general understanding. Read the Scheme Information Document (SID) and Key Information Memorandum (KIM) of any scheme before investing. Mutual fund investments are subject to market risks.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Explore more</p>
+      <h2 class="section-title">Other fund categories</h2>
+    </div>
+    <div class="grid-3">
+      <% Object.keys(funds).filter(function (k) { return k !== fund.category; }).forEach(function (k) { const f = funds[k]; const p = products.find(function (x) { return x.id === k; }); %>
+        <a href="/products/<%= f.slug %>" class="card card-hover">
+          <div class="card-top"><span class="icon-tile"><%- icons(p.icon, 20) %></span></div>
+          <h3><%= f.name %></h3>
+          <p><%= p.short %></p>
+        </a>
+      <% }) %>
+      <a href="/tools" class="card card-hover">
+        <div class="card-top"><span class="icon-tile is-cream"><%- icons('calculator', 20) %></span></div>
+        <h3>Planning Tools</h3>
+        <p>Estimate SIP, lumpsum and goal-based investment values.</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/cta-band', {
+  heading: 'Ready to invest in ' + fund.name.toLowerCase() + '?',
+  text: 'Your Nivesh Sathi can help you understand suitable schemes, complete KYC and start investing.',
+  button: { label: 'Start Investing with Nivesh Sathi', href: '/start-sip?category=' + fund.category }
+}) %>
+
+<%- include('partials/footer') %>

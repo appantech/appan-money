@@ -1,0 +1,12 @@
+<section class="cta-band">
+  <div class="container <%= typeof side !== 'undefined' && side ? 'cta-side' : '' %>">
+    <div>
+      <% if (typeof eyebrow !== 'undefined' && eyebrow) { %><p class="eyebrow eyebrow-light"><%= eyebrow %></p><% } %>
+      <h2 class="cta-title"><%= heading %></h2>
+      <p class="cta-text"><%= text %></p>
+    </div>
+    <% if (typeof button !== 'undefined' && button) { %>
+      <a href="<%= button.href %>" class="btn btn-yellow"><%= button.label %> <%- icons('arrowRight', 16) %></a>
+    <% } %>
+  </div>
+</section>

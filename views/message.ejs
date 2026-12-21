@@ -1,0 +1,10 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<section class="not-found">
+  <div class="container">
+    <h1 class="section-title"><%= heading %></h1>
+    <p class="section-lead" style="margin:18px auto 0"><%= text %></p>
+    <% if (typeof link !== 'undefined' && link) { %><a href="<%= link.href %>" class="btn btn-dark"><%= link.label %> <%- icons('arrowRight', 16) %></a><% } %>
+  </div>
+</section>
+<%- include('partials/footer') %>

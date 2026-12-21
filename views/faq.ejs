@@ -1,0 +1,37 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<%- include('partials/page-hero', {
+  crumb: 'FAQ',
+  heading: 'Everything You Need to Know About Mutual Fund Investing',
+  intro: ['Find answers to common questions about mutual funds, SIP investments, investment risks, KYC and Appan Money services.'],
+  toc: faqCategories.map(function (c) { return { id: c.id, label: c.title }; })
+}) %>
+
+<section class="section section-gray">
+  <div class="container grid-2">
+    <% let q = 0; faqCategories.forEach(function (cat, i) { %>
+      <article class="card faq-cat" id="<%= cat.id %>">
+        <p class="card-label">Category / 0<%= i + 1 %></p>
+        <h2><%= cat.title %></h2>
+        <% cat.items.forEach(function (item) { q++; %>
+          <div class="faq-q">
+            <span class="num">Q<%= String(q).padStart(2, '0') %></span>
+            <div>
+              <h3><%= item[0] %></h3>
+              <p><%= item[1] %></p>
+            </div>
+          </div>
+        <% }) %>
+      </article>
+    <% }) %>
+  </div>
+</section>
+
+<%- include('partials/cta-band', {
+  heading: 'Still have a question?',
+  text: 'Contact Appan Money for help understanding your investment options or the investment process.',
+  button: { label: 'Contact Appan Money', href: '/contact' }
+}) %>
+
+<%- include('partials/footer') %>

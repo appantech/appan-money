@@ -1,0 +1,62 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<%- include('partials/page-hero', {
+  crumb: 'Contact Us',
+  heading: 'Connect with Appan Money',
+  intro: ['Have questions about mutual fund investment options or need assistance with the investment process? Send us a message and our team will get back to you.'],
+  toc: null, image: null
+}) %>
+
+<section class="section section-gray">
+  <div class="container contact-page">
+    <div class="card form-card">
+      <% if (sent) { %>
+        <div class="success-state">
+          <span class="success-icon"><%- icons('check', 28) %></span>
+          <h2>Thank you, we’ve received your message.</h2>
+          <p>Our team will get back to you on your email or phone, usually within 1–2 working days.</p>
+          <div class="btn-row" style="justify-content:center">
+            <a href="/" class="btn btn-dark">Back to Home <%- icons('arrowRight', 16) %></a>
+            <% if (user) { %><a href="/dashboard" class="btn btn-outline">My dashboard</a><% } %>
+          </div>
+        </div>
+      <% } else { %>
+        <h2 class="panel-title">Send us a message</h2>
+        <form method="post" action="/contact" class="form" novalidate>
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+          <div class="form-grid-2">
+            <%- include('partials/field', { name: 'name', label: 'Full name', value: values.name, error: errors.name, autocomplete: 'name', required: true }) %>
+            <%- include('partials/field', { name: 'email', label: 'Email', type: 'email', value: values.email, error: errors.email, autocomplete: 'email', required: true }) %>
+          </div>
+          <div class="form-grid-2">
+            <%- include('partials/field', { name: 'phone', label: 'Mobile number', type: 'tel', value: values.phone, error: errors.phone, autocomplete: 'tel', hint: 'Optional — for a quicker call back.' }) %>
+            <%- include('partials/field', { name: 'topic', label: 'Topic', type: 'select', value: values.topic, error: errors.topic, options: Object.keys(ENQUIRY_TOPICS).map(function (k) { return [k, ENQUIRY_TOPICS[k]]; }), required: true }) %>
+          </div>
+          <%- include('partials/field', { name: 'message', label: 'Message', type: 'textarea', value: values.message, error: errors.message, required: true }) %>
+          <p class="form-note">By submitting, you agree to be contacted by Appan Money about your enquiry. See our <a href="/privacy-policy" class="text-link">Privacy Policy</a>.</p>
+          <button type="submit" class="btn btn-dark">Send message <%- icons('arrowRight', 16) %></button>
+        </form>
+      <% } %>
+    </div>
+
+    <aside class="contact-side">
+      <div class="contact-box">
+        <p class="eyebrow eyebrow-light">Email</p>
+        <a class="contact-email" href="mailto:<%= site.email %>"><%= site.email %></a>
+        <p class="contact-side-text">For general questions, KYC and investment assistance.</p>
+      </div>
+      <div class="card side-card">
+        <h3>Have a complaint?</h3>
+        <p>Read our grievance redressal process and escalation contacts.</p>
+        <a href="/grievance-redressal" class="text-link">Grievance redressal →</a>
+      </div>
+      <div class="card side-card">
+        <h3>Quick answers</h3>
+        <p>Many common questions about mutual funds, SIPs and KYC are answered in our FAQ.</p>
+        <a href="/faq" class="text-link">Read the FAQ →</a>
+      </div>
+    </aside>
+  </div>
+</section>
+<%- include('partials/footer') %>

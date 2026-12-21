@@ -1,0 +1,19 @@
+<%
+  const eyebrow = typeof asideEyebrow !== 'undefined' ? asideEyebrow : 'Investor account';
+  const heading = typeof asideTitle !== 'undefined' ? asideTitle : 'Your mutual fund journey, organised.';
+  const points = typeof asidePoints !== 'undefined' ? asidePoints : [
+    'Track your SIP and lumpsum requests in one place.',
+    'Check your KYC verification status any time.',
+    'Access your enquiries and profile details.',
+    'Facilitated exclusively through AMFI-registered distributors.',
+  ];
+%>
+<aside class="auth-aside">
+  <p class="eyebrow eyebrow-light"><%= eyebrow %></p>
+  <h2><%= heading %></h2>
+  <ul class="check-list">
+    <% points.forEach(function (pt) { %>
+      <li><%- icons('check', 18) %><span><%= pt %></span></li>
+    <% }) %>
+  </ul>
+</aside>

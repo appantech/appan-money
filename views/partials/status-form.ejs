@@ -1,0 +1,9 @@
+<form method="post" action="<%= action %>" class="status-form">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <select name="status" aria-label="<%= typeof label !== 'undefined' ? label : 'Update status' %>" data-auto-submit>
+    <% Object.entries(options).forEach(function ([val, text]) { %>
+      <option value="<%= val %>"<%= String(currentStatus) === String(val) ? ' selected' : '' %>><%= text %></option>
+    <% }) %>
+  </select>
+  <noscript><button type="submit" class="btn btn-sm btn-outline">Save</button></noscript>
+</form>

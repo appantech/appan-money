@@ -1,0 +1,46 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<section class="hero hero-inner hero-legal">
+  <div class="container">
+    <p class="eyebrow eyebrow-light">Appan Money <span>/</span> <%= page.title %></p>
+    <h1 class="hero-title"><%= page.title %></h1>
+    <p class="hero-text"><%- fill(page.intro) %></p>
+  </div>
+</section>
+
+<section class="section section-gray">
+  <div class="container legal-layout">
+    <nav class="legal-nav card" aria-label="Legal pages">
+      <p class="card-label">Legal & regulatory</p>
+      <ul>
+        <% legalNav.forEach(function (l) { %>
+          <li><a href="/<%= l.slug %>" class="<%= l.slug === slug ? 'is-active' : '' %>"><%= l.title %></a></li>
+        <% }) %>
+      </ul>
+    </nav>
+
+    <article class="card legal-body">
+      <% if (page.details) { %>
+        <table class="details-table">
+          <tbody>
+            <% page.details.forEach(function (d) { %><tr><th scope="row"><%= d[0] %></th><td><%- fill(d[1]) %></td></tr><% }) %>
+          </tbody>
+        </table>
+      <% } %>
+      <% page.sections.forEach(function (s, i) { %>
+        <section class="legal-section">
+          <h2><%= s[0] %></h2>
+          <% if (s[1].length > 1) { %>
+            <ul class="bullets"><% s[1].forEach(function (p) { %><li><%- fill(p) %></li><% }) %></ul>
+          <% } else { %>
+            <p><%- fill(s[1][0]) %></p>
+          <% } %>
+        </section>
+      <% }) %>
+      <p class="legal-updated">Last updated: <%- fill('{lastUpdated}') %></p>
+    </article>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,12 @@
+<form class="calc" id="calc-sip" data-calc="sip" novalidate>
+  <div class="calc-fields">
+    <div class="calc-field full"><label for="sip-amount">Monthly investment (₹)</label><input id="sip-amount" name="amount" type="number" min="100" step="100" value="5000" inputmode="numeric"></div>
+    <div class="calc-field"><label for="sip-rate">Expected annual return (%)</label><input id="sip-rate" name="rate" type="number" min="0" max="50" step="0.1" value="12"></div>
+    <div class="calc-field"><label for="sip-years">Duration (years)</label><input id="sip-years" name="years" type="number" min="1" max="50" step="1" value="10"></div>
+  </div>
+  <div class="calc-results" aria-live="polite">
+    <div class="calc-result"><span>Total amount invested</span><strong data-out="invested">—</strong></div>
+    <div class="calc-result"><span>Estimated returns</span><strong data-out="returns">—</strong></div>
+    <div class="calc-result is-main"><span>Estimated future value</span><strong data-out="value">—</strong></div>
+  </div>
+</form>

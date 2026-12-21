@@ -1,0 +1,41 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<%- include('partials/page-hero', {
+  crumb: 'Tools',
+  heading: 'Make Investment Calculations Simpler',
+  intro: ['Understanding potential investment values can help you explore different financial scenarios. Appan Money’s proposed financial tools are designed to help you calculate, compare and understand investment possibilities.'],
+  toc: tools.map(function (t) { return { id: t.id, label: t.title }; })
+}) %>
+
+<section class="section section-gray">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Financial planning</p>
+      <h2 class="section-title">Calculate, compare and plan</h2>
+    </div>
+
+    <div class="grid-2 tools-grid">
+      <% tools.forEach(function (t, i) { %>
+        <article class="card tool-card" id="<%= t.id %>">
+          <p class="card-label">Tool / 0<%= i + 1 %></p>
+          <h3><%= t.pageTitle || t.title %></h3>
+          <p class="detail-sub"><%= t.subtitle %></p>
+          <p><%= t.body %></p>
+          <div class="info-box">
+            <% t.info.forEach(function (line) { %><p><%= line %></p><% }) %>
+          </div>
+          <div class="tool-spacer"></div>
+          <button class="btn btn-dark" data-calc-toggle="calc-<%= t.id %>" aria-expanded="false" aria-controls="calc-<%= t.id %>">
+            <%= t.cta %> <%- icons('arrowRight', 16) %>
+          </button>
+          <%- include('partials/calc-' + t.id) %>
+        </article>
+      <% }) %>
+    </div>
+
+    <p class="notice">Calculator results are illustrative estimates based on user-provided information and assumed rates of return. Actual returns may vary depending on market conditions and investment performance. These calculations do not constitute investment advice or guarantee future returns.</p>
+  </div>
+</section>
+
+<%- include('partials/footer') %>
