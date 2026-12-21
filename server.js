@@ -143,4 +143,11 @@ app.use((err, req, res, next) => {
   });
 });
 
-app.listen(PORT, () => console.log(`Appan Money running at http://localhost:${PORT}`));
+app.listen(PORT, (err) => {
+  // Express 5 hands listen errors (e.g. EADDRINUSE) to this callback instead of throwing
+  if (err) {
+    console.error(`Could not start on port ${PORT}: ${err.code || err.message}`);
+    process.exit(1);
+  }
+  console.log(`Appan Money running at http://localhost:${PORT}`);
+});

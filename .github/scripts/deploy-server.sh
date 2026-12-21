@@ -17,6 +17,9 @@ BIN_NAME="appanmoney"
 TARGET="$SITES_DIR/$SITE_NAME"
 UNIT_FILE="/etc/systemd/system/$SERVICE.service"
 
+# Always remove the upload (it holds app.env with secrets), even when a check fails
+trap 'rm -rf "$STAGING_DIR"' EXIT
+
 cd /home/ubuntu
 
 if [ ! -d "$SITES_DIR" ]; then
@@ -39,17 +42,32 @@ if [ ! -s "$STAGING_DIR/app.env" ]; then
   exit 1
 fi
 # Make sure the binary runs on this machine (CPU/glibc) before going live.
-# It starts the web server, so give it a moment and treat "still running" as OK.
-"$NEW_BUILD/$BIN_NAME" >/dev/null 2>"$STAGING_DIR/check.log" &
+# It starts the web server, so run it on a random free port (PORT=0), give it
+# a moment and treat "still running" as OK.
+PORT=0 "$NEW_BUILD/$BIN_NAME" >"$STAGING_DIR/check.log" 2>&1 &
 CHECK_PID=$!
-sleep 1
+sleep 2
 if kill -0 "$CHECK_PID" 2>/dev/null; then
   kill "$CHECK_PID" 2>/dev/null || true
   wait "$CHECK_PID" 2>/dev/null || true
-elif ! grep -q 'EADDRINUSE' "$STAGING_DIR/check.log"; then
+else
   echo "ERROR: $BIN_NAME does not run on this server ($(uname -m)):" >&2
-  head -5 "$STAGING_DIR/check.log" >&2
+  head -10 "$STAGING_DIR/check.log" >&2
   exit 1
+fi
+
+# The app's port must be free, or already held by this service
+APP_PORT="$(grep -E '^PORT=' "$STAGING_DIR/app.env" | tail -1 | cut -d= -f2)"
+APP_PORT="${APP_PORT:-3000}"
+if command -v ss >/dev/null; then
+  PORT_OWNER="$(ss -Hltnp "sport = :$APP_PORT" 2>/dev/null || true)"
+  SERVICE_PID="$(systemctl show -p MainPID --value "$SERVICE" 2>/dev/null || echo 0)"
+  if [ -n "$PORT_OWNER" ] && { [ "${SERVICE_PID:-0}" = "0" ] || ! grep -q "pid=$SERVICE_PID," <<<"$PORT_OWNER"; }; then
+    echo "ERROR: port $APP_PORT is already in use by another process:" >&2
+    echo "$PORT_OWNER" >&2
+    echo "Set the APP_PORT secret to a free port (and point the web server's proxy at it)." >&2
+    exit 1
+  fi
 fi
 
 OWNER="ubuntu:ubuntu"
@@ -111,9 +129,6 @@ fi
 systemctl enable --quiet "$SERVICE"
 
 # ---------- restart and health check, rolling back if the new release fails ----------
-APP_PORT="$(grep -E '^PORT=' "$TARGET/.env" | tail -1 | cut -d= -f2)"
-APP_PORT="${APP_PORT:-3000}"
-
 healthy() {
   for _ in $(seq 1 20); do
     sleep 1
