@@ -51,9 +51,9 @@ jobs:
 
       - name: Package app
         run: |
-          tar -czf build.tar.gz \
+          # Written outside the workspace so tar never archives a file it is still writing
+          tar -czf "$RUNNER_TEMP/build.tar.gz" \
             --exclude=.git --exclude=.github --exclude=.env --exclude='.env.*' \
-            --exclude=build.tar.gz \
             .
 
       # The server has no .env of its own: it is written from GitHub secrets on every deploy
@@ -82,7 +82,7 @@ jobs:
       - name: Upload build to server
         run: |
           sshpass -e ssh -p "$DEPLOY_PORT" "$DEPLOY_USERNAME@$DEPLOY_HOST" "mkdir -p -m 700 '$STAGING_DIR'"
-          sshpass -e scp -P "$DEPLOY_PORT" build.tar.gz app.env .github/scripts/deploy-server.sh \
+          sshpass -e scp -P "$DEPLOY_PORT" "$RUNNER_TEMP/build.tar.gz" app.env .github/scripts/deploy-server.sh \
             "$DEPLOY_USERNAME@$DEPLOY_HOST:$STAGING_DIR/"
 
       - name: Deploy on server (as root)
