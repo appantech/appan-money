@@ -36,6 +36,23 @@ if [ ! -s "$STAGING_DIR/app.env" ]; then
   exit 1
 fi
 
+# pm2 runs as the owner of the live directory (ubuntu on the first deploy).
+# Check for it before touching the live site, so a missing pm2 never leaves
+# new code in place with nothing running it.
+RUN_AS="ubuntu"
+[ -d "$TARGET" ] && RUN_AS="$(stat -c '%U' "$TARGET")"
+RUN_HOME="$(getent passwd "$RUN_AS" | cut -d: -f6)"
+pm2_as_owner() {
+  # Load nvm when Node/pm2 were installed through it (a login shell alone does not)
+  sudo -u "$RUN_AS" -H env HOME="$RUN_HOME" PATH="$PATH" bash -lc \
+    "[ -s \"\$HOME/.nvm/nvm.sh\" ] && . \"\$HOME/.nvm/nvm.sh\"; cd '$TARGET' 2>/dev/null || cd; $*"
+}
+if ! pm2_as_owner "command -v node >/dev/null && command -v pm2 >/dev/null"; then
+  echo "ERROR: node or pm2 not found for user $RUN_AS. Install them, e.g.: npm install -g pm2" >&2
+  exit 1
+fi
+echo "Using $(pm2_as_owner 'node --version') and pm2 $(pm2_as_owner 'pm2 --version') as $RUN_AS"
+
 OWNER="ubuntu:ubuntu"
 BACKUP=""
 if [ -d "$TARGET" ]; then
@@ -65,11 +82,6 @@ chmod 600 "$TARGET/.env"
 rm -rf "$STAGING_DIR"
 
 # (Re)start the app under pm2 as the owner of the site directory
-RUN_AS="$(stat -c '%U' "$TARGET")"
-RUN_HOME="$(getent passwd "$RUN_AS" | cut -d: -f6)"
-pm2_as_owner() {
-  sudo -u "$RUN_AS" -H env HOME="$RUN_HOME" PATH="$PATH" bash -lc "cd '$TARGET' && $*"
-}
 if pm2_as_owner "pm2 describe '$PM2_NAME' >/dev/null 2>&1"; then
   echo "Reloading pm2 process $PM2_NAME"
   pm2_as_owner "pm2 delete '$PM2_NAME' && NODE_ENV=production pm2 start server.js --name '$PM2_NAME' --update-env"
