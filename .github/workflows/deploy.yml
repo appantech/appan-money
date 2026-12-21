@@ -26,35 +26,37 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
           cache-dependency-path: package-lock.json
 
-      # Production dependencies only; shipped with the app so the server needs no npm/network access
       - name: Install dependencies
-        run: npm ci --omit=dev
+        run: npm ci
 
-      - name: Smoke test
+      # One self-contained Linux x64 executable plus views/ and public/:
+      # the server needs no Node, npm or pm2
+      - name: Build release binary
+        run: npm run build
+
+      - name: Smoke test binary
+        working-directory: dist/release
         run: |
-          PORT=3999 node server.js &
+          PORT=3999 ./appanmoney &
           for i in $(seq 1 20); do
             curl -fsS -o /dev/null http://127.0.0.1:3999/ && break
             sleep 0.5
           done
           curl -fsS -o /dev/null http://127.0.0.1:3999/
+          curl -fsS -o /dev/null http://127.0.0.1:3999/css/styles.css
           kill %1
 
-      - name: Package app
-        run: |
-          # Written outside the workspace so tar never archives a file it is still writing
-          tar -czf "$RUNNER_TEMP/build.tar.gz" \
-            --exclude=.git --exclude=.github --exclude=.env --exclude='.env.*' \
-            .
+      - name: Package release
+        run: tar -czf "$RUNNER_TEMP/build.tar.gz" -C dist/release .
 
       # The server has no .env of its own: it is written from GitHub secrets on every deploy
       - name: Create .env from secrets

@@ -5,3 +5,4 @@ storage/
 backup-*/
 .env.*
 !.env.example
+dist/

@@ -25,6 +25,9 @@ if (!sessionSecret) {
   sessionSecret = crypto.randomBytes(32).toString('hex');
 }
 
+// Register ejs explicitly: Express would otherwise require() it by name at runtime,
+// which the single-binary build (scripts/build-release.sh) cannot see.
+app.engine('ejs', require('ejs').__express);
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 app.set('trust proxy', 1);
