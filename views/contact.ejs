@@ -22,6 +22,7 @@
         </div>
       <% } else { %>
         <h2 class="panel-title">Send us a message</h2>
+        <% if (errors.form) { %><div class="alert alert-error" role="alert"><%= errors.form %></div><% } %>
         <form method="post" action="/contact" class="form" novalidate>
           <input type="hidden" name="_csrf" value="<%= csrfToken %>">
           <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>

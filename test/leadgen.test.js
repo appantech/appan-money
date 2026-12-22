@@ -106,6 +106,7 @@ test('a SIP request is sent to leadgen', async () => {
     whatsapp: '+91 98200 12345',
     message: 'Call after 6pm',
     fields: {
+      source_form: 'SIP',
       sip_amount: '5000',
       frequency: 'Monthly',
       fund_category: 'Equity funds',
@@ -115,11 +116,72 @@ test('a SIP request is sent to leadgen', async () => {
   });
 });
 
-test('invalid, bot and lumpsum submissions are not sent', async () => {
+test('a lumpsum request is sent to leadgen', async () => {
+  const { base } = await startSite();
+  const res = await submit(base, '/lumpsum', { ...FORM, amount: '100000' });
+  assert.equal(res.headers.get('location'), '/lumpsum?sent=1');
+  assert.equal(received[0].headers.authorization, `Bearer ${KEY}`);
+  assert.deepEqual(received.map((r) => r.body), [{
+    form: 'main',
+    name: 'Esha Kapoor',
+    email: 'esha@example.com',
+    phone: '+91 98200 12345',
+    whatsapp: '+91 98200 12345',
+    message: 'Call after 6pm',
+    fields: {
+      source_form: 'Lumpsum',
+      lumpsum_amount: '100000',
+      fund_category: 'Equity funds',
+      investment_horizon: '10',
+      financial_goal: 'Retirement Planning',
+    },
+  }]);
+});
+
+const CONTACT = { name: 'Esha Kapoor', email: 'esha@example.com', phone: '9820012345', topic: 'kyc', message: 'Help with KYC' };
+
+test('a contact message is sent to leadgen', async () => {
+  const { base } = await startSite();
+  const res = await submit(base, '/contact', CONTACT);
+  assert.equal(res.headers.get('location'), '/contact?sent=1');
+  assert.equal(received[0].headers.authorization, `Bearer ${KEY}`);
+  assert.deepEqual(received.map((r) => r.body), [{
+    form: 'main',
+    name: 'Esha Kapoor',
+    email: 'esha@example.com',
+    phone: '+91 98200 12345',
+    whatsapp: '+91 98200 12345',
+    message: 'Help with KYC',
+    fields: { source_form: 'Contact', topic: 'KYC assistance' },
+  }]);
+});
+
+test('a contact message without a mobile number is sent without phone fields', async () => {
+  const { base } = await startSite();
+  await submit(base, '/contact', { ...CONTACT, phone: '' });
+  assert.equal(received.length, 1);
+  assert.equal('phone' in received[0].body, false);
+  assert.equal('whatsapp' in received[0].body, false);
+});
+
+for (const [route, fields] of [['/lumpsum', FORM], ['/contact', CONTACT]]) {
+  test(`when leadgen rejects a ${route} lead, the visitor keeps their answers`, async () => {
+    const { base } = await startSite();
+    replyStatus = 500;
+    const res = await submit(base, route, fields);
+    const html = await res.text();
+    assert.equal(res.status, 503);
+    assert.match(html, /could not send your/);
+    assert.match(html, /value="esha@example\.com"/);
+  });
+}
+
+test('invalid and bot submissions are not sent', async () => {
   const { base } = await startSite();
   assert.equal((await submit(base, '/start-sip', { ...FORM, email: '' })).status, 400);
   assert.equal((await submit(base, '/start-sip', { ...FORM, website: 'spam' })).status, 302);
-  assert.equal((await submit(base, '/lumpsum', FORM)).status, 302);
+  assert.equal((await submit(base, '/contact', { ...CONTACT, message: '' })).status, 400);
+  assert.equal((await submit(base, '/contact', { ...CONTACT, website: 'spam' })).status, 302);
   assert.equal(received.length, 0);
 });
 

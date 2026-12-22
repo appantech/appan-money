@@ -2,12 +2,21 @@ const express = require('express');
 const store = require('../lib/store');
 const { sendLead, formatPhone } = require('../lib/leadgen');
 const { validate } = require('../lib/validate');
-const { ENQUIRY_TOPICS, FUND_CATEGORIES } = require('../data/statuses');
+const { ENQUIRY_TOPICS, FUND_CATEGORIES, REQUEST_TYPES } = require('../data/statuses');
 
 const router = express.Router();
 
 // Simple honeypot: bots fill every field, people never see "website".
 const isBot = (body) => Boolean(body.website);
+
+// The part of a leadgen lead that every form shares. Each form asks for one mobile
+// number, used for WhatsApp too; it is optional on the contact form.
+const contactDetails = (v) => ({
+  form: 'main',
+  name: v.name,
+  email: v.email,
+  ...(v.phone && { phone: formatPhone(v.phone), whatsapp: formatPhone(v.phone) }),
+});
 
 // ---------- Contact ----------
 router.get('/contact', (req, res) => {
@@ -34,6 +43,15 @@ router.post('/contact', async (req, res) => {
   if (Object.keys(errors).length) {
     return res.status(400).render('contact', { title: 'Contact Us', values, errors, sent: false, ENQUIRY_TOPICS });
   }
+  const lead = {
+    ...contactDetails(values),
+    message: values.message,
+    fields: { source_form: 'Contact', topic: ENQUIRY_TOPICS[values.topic] },
+  };
+  if (!(await sendLead(lead))) {
+    errors.form = 'We could not send your message. Your details are still here, so please submit again in a moment.';
+    return res.status(503).render('contact', { title: 'Contact Us', values, errors, sent: false, ENQUIRY_TOPICS });
+  }
   await store.insert('enquiries', { ...values, userId: req.user ? req.user.id : null, status: 'new' });
   res.redirect('/contact?sent=1');
 });
@@ -41,16 +59,14 @@ router.post('/contact', async (req, res) => {
 // ---------- Start SIP / Lumpsum requests ----------
 const FREQUENCIES = { monthly: 'Monthly', quarterly: 'Quarterly' };
 
-const sipLead = (v) => ({
-  form: 'main',
-  name: v.name,
-  email: v.email,
-  phone: formatPhone(v.phone),
-  whatsapp: formatPhone(v.phone), // the form asks for one mobile number
+const investLead = (type, v) => ({
+  ...contactDetails(v),
   message: v.notes,
   fields: {
-    sip_amount: String(v.amount),
-    frequency: FREQUENCIES[v.frequency],
+    source_form: REQUEST_TYPES[type],
+    ...(type === 'sip'
+      ? { sip_amount: String(v.amount), frequency: FREQUENCIES[v.frequency] }
+      : { lumpsum_amount: String(v.amount) }),
     fund_category: FUND_CATEGORIES[v.category],
     investment_horizon: String(v.years),
     financial_goal: v.goal,
@@ -116,7 +132,7 @@ for (const [type, cfg] of Object.entries(INVEST)) {
     if (Object.keys(errors).length) {
       return res.status(400).render('invest', { title: cfg.title, type, cfg, values, errors, sent: false, FUND_CATEGORIES });
     }
-    if (type === 'sip' && !(await sendLead(sipLead(values)))) {
+    if (!(await sendLead(investLead(type, values)))) {
       errors.form = 'We could not send your request. Your details are still here, so please confirm the risk disclosure and submit again in a moment.';
       return res.status(503).render('invest', { title: cfg.title, type, cfg, values, errors, sent: false, FUND_CATEGORIES });
     }

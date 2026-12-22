@@ -70,7 +70,7 @@ jobs:
             exit 1
           fi
           if [ -z "$LEADGEN_API_KEY" ]; then
-            echo "::warning::LEADGEN_API_KEY secret is not set; Start SIP leads will not reach leadgen"
+            echo "::warning::LEADGEN_API_KEY secret is not set; form leads will not reach leadgen"
           fi
           umask 077
           {
