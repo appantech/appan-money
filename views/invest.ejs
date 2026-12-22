@@ -20,6 +20,7 @@
         <p class="card-label"><%= type === 'sip' ? 'SIP request' : 'Lumpsum request' %></p>
         <h2 class="panel-title">Tell us about your investment</h2>
         <% if (!user) { %><p class="form-note" style="margin-bottom:22px">Already have an account? <a href="https://www.appanmoney.com/" class="text-link">Log in</a> to track this request in your dashboard.</p><% } %>
+        <% if (errors.form) { %><div class="alert alert-error" role="alert"><%= errors.form %></div><% } %>
         <form method="post" action="<%= cfg.path %>" class="form" novalidate>
           <input type="hidden" name="_csrf" value="<%= csrfToken %>">
           <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>

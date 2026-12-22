@@ -1,5 +1,6 @@
 const express = require('express');
 const store = require('../lib/store');
+const { sendLead, formatPhone } = require('../lib/leadgen');
 const { validate } = require('../lib/validate');
 const { ENQUIRY_TOPICS, FUND_CATEGORIES } = require('../data/statuses');
 
@@ -38,6 +39,24 @@ router.post('/contact', async (req, res) => {
 });
 
 // ---------- Start SIP / Lumpsum requests ----------
+const FREQUENCIES = { monthly: 'Monthly', quarterly: 'Quarterly' };
+
+const sipLead = (v) => ({
+  form: 'main',
+  name: v.name,
+  email: v.email,
+  phone: formatPhone(v.phone),
+  whatsapp: formatPhone(v.phone), // the form asks for one mobile number
+  message: v.notes,
+  fields: {
+    sip_amount: String(v.amount),
+    frequency: FREQUENCIES[v.frequency],
+    fund_category: FUND_CATEGORIES[v.category],
+    investment_horizon: String(v.years),
+    financial_goal: v.goal,
+  },
+});
+
 const INVEST = {
   sip: {
     path: '/start-sip',
@@ -90,12 +109,16 @@ for (const [type, cfg] of Object.entries(INVEST)) {
       goal: { max: 100 },
       notes: { max: 1000 },
     };
-    if (type === 'sip') rules.frequency = { required: true, oneOf: ['monthly', 'quarterly'] };
+    if (type === 'sip') rules.frequency = { required: true, oneOf: Object.keys(FREQUENCIES) };
     const { values, errors } = validate(req.body, rules);
     if (!req.body.consent) errors.consent = 'Please confirm you have read the risk disclosure.';
 
     if (Object.keys(errors).length) {
       return res.status(400).render('invest', { title: cfg.title, type, cfg, values, errors, sent: false, FUND_CATEGORIES });
+    }
+    if (type === 'sip' && !(await sendLead(sipLead(values)))) {
+      errors.form = 'We could not send your request. Your details are still here, so please confirm the risk disclosure and submit again in a moment.';
+      return res.status(503).render('invest', { title: cfg.title, type, cfg, values, errors, sent: false, FUND_CATEGORIES });
     }
     await store.insert('requests', { type, ...values, userId: req.user ? req.user.id : null, status: 'new' });
     res.redirect(`${cfg.path}?sent=1`);

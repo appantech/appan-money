@@ -63,16 +63,21 @@ jobs:
         env:
           SESSION_SECRET: ${{ secrets.SESSION_SECRET }}
           APP_PORT: ${{ secrets.APP_PORT || '3000' }}
+          LEADGEN_API_KEY: ${{ secrets.LEADGEN_API_KEY }}
         run: |
           if [ -z "$SESSION_SECRET" ]; then
             echo "::error::SESSION_SECRET secret is not set" >&2
             exit 1
+          fi
+          if [ -z "$LEADGEN_API_KEY" ]; then
+            echo "::warning::LEADGEN_API_KEY secret is not set; Start SIP leads will not reach leadgen"
           fi
           umask 077
           {
             echo "NODE_ENV=production"
             echo "PORT=$APP_PORT"
             echo "SESSION_SECRET=$SESSION_SECRET"
+            echo "LEADGEN_API_KEY=$LEADGEN_API_KEY"
           } > app.env
 
       - name: Setup SSH
