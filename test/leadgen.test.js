@@ -156,12 +156,12 @@ test('a contact message is sent to leadgen', async () => {
   }]);
 });
 
-test('a contact message without a mobile number is sent without phone fields', async () => {
+test('the contact form asks for a mobile number, which leadgen needs', async () => {
   const { base } = await startSite();
-  await submit(base, '/contact', { ...CONTACT, phone: '' });
-  assert.equal(received.length, 1);
-  assert.equal('phone' in received[0].body, false);
-  assert.equal('whatsapp' in received[0].body, false);
+  const res = await submit(base, '/contact', { ...CONTACT, phone: '' });
+  assert.equal(res.status, 400);
+  assert.match(await res.text(), /Mobile number is required\./);
+  assert.equal(received.length, 0);
 });
 
 for (const [route, fields] of [['/lumpsum', FORM], ['/contact', CONTACT]]) {

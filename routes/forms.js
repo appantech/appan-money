@@ -10,12 +10,13 @@ const router = express.Router();
 const isBot = (body) => Boolean(body.website);
 
 // The part of a leadgen lead that every form shares. Each form asks for one mobile
-// number, used for WhatsApp too; it is optional on the contact form.
+// number, used for WhatsApp too.
 const contactDetails = (v) => ({
   form: 'main',
   name: v.name,
   email: v.email,
-  ...(v.phone && { phone: formatPhone(v.phone), whatsapp: formatPhone(v.phone) }),
+  phone: formatPhone(v.phone),
+  whatsapp: formatPhone(v.phone),
 });
 
 // ---------- Contact ----------
@@ -36,7 +37,7 @@ router.post('/contact', async (req, res) => {
   const { values, errors } = validate(req.body, {
     name: { required: true, label: 'Name', max: 100 },
     email: { required: true, email: true, label: 'Email', max: 200 },
-    phone: { phone: true, max: 20 },
+    phone: { required: true, phone: true, label: 'Mobile number', max: 20 },
     topic: { required: true, oneOf: Object.keys(ENQUIRY_TOPICS) },
     message: { required: true, label: 'Message', max: 3000 },
   });

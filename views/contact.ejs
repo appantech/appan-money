@@ -31,7 +31,7 @@
             <%- include('partials/field', { name: 'email', label: 'Email', type: 'email', value: values.email, error: errors.email, autocomplete: 'email', required: true }) %>
           </div>
           <div class="form-grid-2">
-            <%- include('partials/field', { name: 'phone', label: 'Mobile number', type: 'tel', value: values.phone, error: errors.phone, autocomplete: 'tel', hint: 'Optional — for a quicker call back.' }) %>
+            <%- include('partials/field', { name: 'phone', label: 'Mobile number', type: 'tel', value: values.phone, error: errors.phone, autocomplete: 'tel', required: true }) %>
             <%- include('partials/field', { name: 'topic', label: 'Topic', type: 'select', value: values.topic, error: errors.topic, options: Object.keys(ENQUIRY_TOPICS).map(function (k) { return [k, ENQUIRY_TOPICS[k]]; }), required: true }) %>
           </div>
           <%- include('partials/field', { name: 'message', label: 'Message', type: 'textarea', value: values.message, error: errors.message, required: true }) %>
